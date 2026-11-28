@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlomOS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #ffffff;
+      color: #161618;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 64px 20px 80px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 520px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+    .btn-main {
+      display: inline-block;
+      background: #161618;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 15px 38px;
+      border-radius: 10px;
+      transition: background 0.15s;
+    }
+    .btn-main:hover {
+      background: #323236;
+    }
+    .btn-main.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .list {
+      border-top: 1px solid #e6e6e8;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 4px;
+      border-bottom: 1px solid #e6e6e8;
+    }
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ver {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .badge {
+      background: #161618;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .btn-dl {
+      display: inline-block;
+      background: #f2f2f4;
+      color: #161618;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      transition: background 0.15s;
+    }
+    .btn-dl:hover {
+      background: #e2e2e6;
+    }
+    .status {
+      text-align: center;
+      color: #777780;
+      font-size: 14px;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <a id="mainBtn" class="btn-main disabled" href="#">Скачать OS</a>
+    </div>
+
+    <div id="list" class="list">
+      <div class="status">Загрузка версий...</div>
+    </div>
+  </div>
+
+  <script>
+    async function loadVersions() {
+      const mainBtn = document.getElementById("mainBtn");
+      const listEl = document.getElementById("list");
+
+      try {
+        const res = await fetch("./versions.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const versions = Array.isArray(data.versions) ? data.versions : [];
+
+        if (!versions.length) {
+          listEl.innerHTML = '<div class="status">Версий пока нет</div>';
+          return;
+        }
+
+        // Самая верхняя версия в списке — всегда последняя
+        const latest = versions[0];
+        mainBtn.href = latest.iso_url || "#";
+        mainBtn.classList.remove("disabled");
+
+        listEl.innerHTML = "";
+        versions.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "row";
+
+          const left = document.createElement("div");
+          left.className = "left";
+
+          const ver = document.createElement("span");
+          ver.className = "ver";
+          ver.textContent = "BlomOS " + item.version;
+          left.appendChild(ver);
+
+          if (index === 0) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = "Новинка";
+            left.appendChild(badge);
+          }
+
+          const dl = document.createElement("a");
+          dl.className = "btn-dl";
+          dl.href = item.iso_url || "#";
+          dl.textContent = "Скачать";
+
+          row.appendChild(left);
+          row.appendChild(dl);
+          listEl.appendChild(row);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="status">Список версий загрузится после публикации на GitHub Pages</div>';
+      }
+    }
+
+    loadVersions();
+  </script>
+</body>
+</html>
