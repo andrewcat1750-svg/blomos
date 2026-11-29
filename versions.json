@@ -1,16 +1,10 @@
 {
   "versions": [
     {
-      "version": "4.8",
-      "build": "4800.2611",
-      "iso_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v4.8/BlomOS48_Setup.iso",
-      "ota_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v4.8/blomos_4.8_ota.zip"
-    },
-    {
-      "version": "4.7",
-      "build": "4700.2611",
-      "iso_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v4.7/BlomOS47_Setup.iso",
-      "ota_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v4.7/blomos_4.7_ota.zip"
+      "version": "5.0",
+      "build": "5000.2611",
+      "iso_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v5.0/BlomOS50_Setup.iso",
+      "ota_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v5.0/blomos_5.0_ota.zip"
     }
   ]
 }
