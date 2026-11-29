@@ -5,111 +5,406 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BlomOS</title>
   <style>
+    :root {
+      --bg: #d9d9db;
+      --card: #121214;
+      --text: #141416;
+      --muted: #525258;
+      --divider: #94949a;
+      --card-w: min(440px, 38vw);
+      --card-h: calc(var(--card-w) * 0.62);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+
     body {
-      background: #ffffff;
-      color: #161618;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 64px 20px 80px;
+      overflow-x: hidden;
+      padding: 36px 20px 80px;
     }
-    .wrap {
+
+    /* Верхняя карусель с 3 карточками */
+    .carousel-wrap {
+      position: relative;
       width: 100%;
-      max-width: 520px;
+      max-width: 1180px;
+      height: calc(var(--card-h) + 20px);
+      margin: 0 auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
     }
-    .hero {
+
+    .slide {
+      position: absolute;
+      width: var(--card-w);
+      height: var(--card-h);
+      background: var(--card);
+      border-radius: 22px;
+      overflow: hidden;
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+      will-change: transform, opacity;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .slide.pos-center {
+      z-index: 3;
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      cursor: default;
+    }
+
+    .slide.pos-left {
+      z-index: 2;
+      opacity: 0.92;
+      transform: translateX(calc(var(--card-w) * -0.98)) scale(0.62);
+      cursor: pointer;
+    }
+
+    .slide.pos-right {
+      z-index: 2;
+      opacity: 0.92;
+      transform: translateX(calc(var(--card-w) * 0.98)) scale(0.62);
+      cursor: pointer;
+    }
+
+    .slide.pos-left:hover {
+      opacity: 1;
+      transform: translateX(calc(var(--card-w) * -0.95)) scale(0.65);
+    }
+
+    .slide.pos-right:hover {
+      opacity: 1;
+      transform: translateX(calc(var(--card-w) * 0.95)) scale(0.65);
+    }
+
+    .slide.pos-hide-left {
+      z-index: 1;
+      opacity: 0;
+      transform: translateX(calc(var(--card-w) * -1.45)) scale(0.5);
+      pointer-events: none;
+    }
+
+    .slide.pos-hide-right {
+      z-index: 1;
+      opacity: 0;
+      transform: translateX(calc(var(--card-w) * 1.45)) scale(0.5);
+      pointer-events: none;
+    }
+
+    /* Центральная колонка под каруселью */
+    .content {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .features-title {
       text-align: center;
-      margin-bottom: 52px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 18px;
+      color: var(--text);
     }
+
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      font-size: 14px;
+      line-height: 1.42;
+      color: var(--text);
+      margin-bottom: 34px;
+    }
+
+    .hero-action {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
     .btn-main {
       display: inline-block;
-      background: #161618;
+      background: #0a0a0c;
       color: #ffffff;
       text-decoration: none;
-      font-size: 16px;
-      font-weight: 600;
-      padding: 15px 38px;
-      border-radius: 10px;
-      transition: background 0.15s;
+      font-size: 18px;
+      font-weight: 500;
+      padding: 13px 64px;
+      border-radius: 12px;
+      transition: background 0.16s ease, transform 0.16s ease;
     }
+
     .btn-main:hover {
-      background: #323236;
+      background: #232327;
+      transform: translateY(-1px);
     }
+
     .btn-main.disabled {
       opacity: 0.45;
       pointer-events: none;
     }
-    .list {
-      border-top: 1px solid #e6e6e8;
+
+    .divider {
+      width: 100%;
+      height: 3px;
+      background: var(--divider);
+      border-radius: 999px;
+      margin-bottom: 24px;
     }
-    .row {
+
+    .versions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .version-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 4px;
-      border-bottom: 1px solid #e6e6e8;
+      gap: 16px;
     }
-    .left {
+
+    .version-left {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
-    .ver {
-      font-size: 15px;
-      font-weight: 600;
+
+    .version-name {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
-    .badge {
-      background: #161618;
+
+    .badge-new {
+      background: #0a0a0c;
       color: #ffffff;
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
+      white-space: nowrap;
     }
-    .btn-dl {
+
+    .btn-ver {
       display: inline-block;
-      background: #f2f2f4;
-      color: #161618;
+      background: #0a0a0c;
+      color: #ffffff;
       text-decoration: none;
       font-size: 13px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 7px;
-      transition: background 0.15s;
+      font-weight: 500;
+      padding: 8px 20px;
+      border-radius: 10px;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.16s ease;
     }
-    .btn-dl:hover {
-      background: #e2e2e6;
+
+    .btn-ver:hover {
+      background: #232327;
+      transform: translateY(-1px);
     }
+
     .status {
       text-align: center;
-      color: #777780;
+      color: var(--muted);
       font-size: 14px;
-      padding: 20px 0;
+      padding: 12px 0;
+    }
+
+    @media (max-width: 760px) {
+      :root {
+        --card-w: 84vw;
+      }
+      .slide.pos-left,
+      .slide.pos-right {
+        opacity: 0;
+        pointer-events: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hero">
-      <a id="mainBtn" class="btn-main disabled" href="#">Скачать OS</a>
+
+  <div class="carousel-wrap" id="carousel"></div>
+
+  <main class="content">
+    <div class="features-title">новые возможности с BlomOS:</div>
+
+    <div class="features">
+      <p>удобное и понятное управление</p>
+      <p>каждая программа находится в изолированной среде для защиты от вирусов</p>
+      <p>доступность программ</p>
+      <p>простое создание приложений благодаря формату .de</p>
     </div>
 
-    <div id="list" class="list">
-      <div class="status">Загрузка версий...</div>
+    <div class="hero-action">
+      <a id="mainBtn" class="btn-main disabled" href="#">установить</a>
     </div>
-  </div>
+
+    <div class="divider"></div>
+
+    <div id="versionsList" class="versions-list">
+      <div class="status">загрузка версий...</div>
+    </div>
+  </main>
 
   <script>
+    // ---------- 1. КАРУСЕЛЬ СКРИНШОТОВ (1.jpg..5.jpg+, запасной .png) ----------
+    const MAX_SLOTS = 10;
+    const MIN_SLIDES = 5;
+    let slideEls = [];
+    let activeIdx = 0;
+    let autoTimer = null;
+
+    function probeImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function findSlideUrl(num) {
+      const candidates = [
+        `./${num}.jpg`,
+        `./${num}.JPG`,
+        `./${num}.png`,
+        `./${num}.PNG`,
+        `./${num}.jpeg`,
+        `./img/${num}.jpg`,
+        `./img/${num}.png`,
+        `./img/${num}.jpeg`
+      ];
+      for (const path of candidates) {
+        const ok = await probeImage(path);
+        if (ok) return ok;
+      }
+      return null;
+    }
+
+    function updateCarouselPositions() {
+      const n = slideEls.length;
+      if (!n) return;
+
+      slideEls.forEach((el, i) => {
+        el.classList.remove("pos-center", "pos-left", "pos-right", "pos-hide-left", "pos-hide-right");
+        let diff = i - activeIdx;
+        if (diff > n / 2) diff -= n;
+        if (diff < -n / 2) diff += n;
+
+        if (diff === 0) {
+          el.classList.add("pos-center");
+        } else if (diff === -1) {
+          el.classList.add("pos-left");
+        } else if (diff === 1) {
+          el.classList.add("pos-right");
+        } else if (diff < -1) {
+          el.classList.add("pos-hide-left");
+        } else {
+          el.classList.add("pos-hide-right");
+        }
+      });
+    }
+
+    function stepSlide(delta) {
+      if (!slideEls.length) return;
+      activeIdx = (activeIdx + delta + slideEls.length) % slideEls.length;
+      updateCarouselPositions();
+    }
+
+    function startAutoRotate() {
+      stopAutoRotate();
+      autoTimer = setInterval(() => stepSlide(1), 4000);
+    }
+
+    function stopAutoRotate() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    async function initCarousel() {
+      const wrap = document.getElementById("carousel");
+      const checks = [];
+      for (let i = 1; i <= MAX_SLOTS; i++) {
+        checks.push(findSlideUrl(i));
+      }
+      const results = await Promise.all(checks);
+      const found = results.filter(Boolean);
+
+      // Если скринов пока меньше 5, добиваем тёмными заглушками как на макете
+      const items = found.slice();
+      while (items.length < MIN_SLIDES) {
+        items.push(null);
+      }
+
+      wrap.innerHTML = "";
+      slideEls = items.map((src, idx) => {
+        const card = document.createElement("div");
+        card.className = "slide";
+        if (src) {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = "BlomOS скриншот " + (idx + 1);
+          card.appendChild(img);
+        }
+        card.addEventListener("click", () => {
+          if (card.classList.contains("pos-left")) {
+            stepSlide(-1);
+            startAutoRotate();
+          } else if (card.classList.contains("pos-right")) {
+            stepSlide(1);
+            startAutoRotate();
+          }
+        });
+        wrap.appendChild(card);
+        return card;
+      });
+
+      activeIdx = 0;
+      updateCarouselPositions();
+      startAutoRotate();
+
+      wrap.addEventListener("mouseenter", stopAutoRotate);
+      wrap.addEventListener("mouseleave", startAutoRotate);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          stepSlide(-1);
+          startAutoRotate();
+        } else if (e.key === "ArrowRight") {
+          stepSlide(1);
+          startAutoRotate();
+        }
+      });
+    }
+
+    // ---------- 2. СПИСОК ВЕРСИЙ ИЗ versions.json ----------
     async function loadVersions() {
       const mainBtn = document.getElementById("mainBtn");
-      const listEl = document.getElementById("list");
+      const listEl = document.getElementById("versionsList");
 
       try {
         const res = await fetch("./versions.json?t=" + Date.now(), { cache: "no-store" });
@@ -118,11 +413,10 @@
         const versions = Array.isArray(data.versions) ? data.versions : [];
 
         if (!versions.length) {
-          listEl.innerHTML = '<div class="status">Версий пока нет</div>';
+          listEl.innerHTML = '<div class="status">версий пока нет</div>';
           return;
         }
 
-        // Самая верхняя версия в списке — всегда последняя
         const latest = versions[0];
         mainBtn.href = latest.iso_url || "#";
         mainBtn.classList.remove("disabled");
@@ -130,37 +424,38 @@
         listEl.innerHTML = "";
         versions.forEach((item, index) => {
           const row = document.createElement("div");
-          row.className = "row";
+          row.className = "version-row";
 
           const left = document.createElement("div");
-          left.className = "left";
+          left.className = "version-left";
 
-          const ver = document.createElement("span");
-          ver.className = "ver";
-          ver.textContent = "BlomOS " + item.version;
-          left.appendChild(ver);
+          const name = document.createElement("span");
+          name.className = "version-name";
+          name.textContent = "BlomOS " + item.version;
+          left.appendChild(name);
 
           if (index === 0) {
             const badge = document.createElement("span");
-            badge.className = "badge";
-            badge.textContent = "Новинка";
+            badge.className = "badge-new";
+            badge.textContent = "новинка";
             left.appendChild(badge);
           }
 
           const dl = document.createElement("a");
-          dl.className = "btn-dl";
+          dl.className = "btn-ver";
           dl.href = item.iso_url || "#";
-          dl.textContent = "Скачать";
+          dl.textContent = "установить";
 
           row.appendChild(left);
           row.appendChild(dl);
           listEl.appendChild(row);
         });
-      } catch (e) {
-        listEl.innerHTML = '<div class="status">Список версий загрузится после публикации на GitHub Pages</div>';
+      } catch (err) {
+        listEl.innerHTML = '<div class="status">список версий подгрузится после публикации на GitHub Pages</div>';
       }
     }
 
+    initCarousel();
     loadVersions();
   </script>
 </body>
