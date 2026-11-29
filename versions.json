@@ -3,8 +3,8 @@
     {
       "version": "5.0",
       "build": "5000.2611",
-      "iso_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v5.0/BlomOS50_Setup.iso",
-      "ota_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/v5.0/blomos_5.0_ota.zip"
+      "iso_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/5.0/BlomOS50_Setup.iso",
+      "ota_url": "https://github.com/andrewcat1750-svg/blomos/releases/download/5.0/blomos_5.0_ota.zip"
     }
   ]
 }
